@@ -3,16 +3,24 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+DEVICE_PATH := device/xiaomi/veux
+
+RR_MAINTAINER := Spidey
+TARGET_UNOFFICIAL_BUILD_ID := COMMUNITY
+
 # Inherit from those products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
 TARGET_SUPPORTS_OMX_SERVICE := false
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
 # Inherit from device.
-$(call inherit-product, $(LOCAL_PATH)/device.mk)
+$(call inherit-product, $(DEVICE_PATH)/device.mk)
 
-# Inherit some common PixelOS stuff.
-$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+# ViPER4Android
+$(call inherit-product, vendor/viper/viper.mk)
+
+# Inherit Resurrected Remix common phone configuration.
+$(call inherit-product, vendor/rr/config/common_full_phone.mk)
 
 # Boot animation
 TARGET_SCREEN_HEIGHT := 2400
@@ -36,6 +44,4 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
     BuildFingerprint=Redmi/veux_eea/veux:13/TKQ1.221114.001/V816.0.13.0.TKCEUXM:user/release-keys \
     DeviceProduct=veux_eea
 
-TARGET_ENABLE_BLUR := true
-MISTOS_MAINTAINER := Spidey
 WITH_GMS := true

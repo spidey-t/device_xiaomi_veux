@@ -1,0 +1,87 @@
+// 32-bit Dolby DAP blobs for veux's 32-bit audio effect HAL.
+// The corresponding 64-bit Dolby services and codec2 components are provided
+// by hardware/dolby.
+
+cc_prebuilt_library_shared {
+    name: "dolby_libdapparamstorage_32",
+    owner: "xiaomi",
+    stem: "libdapparamstorage",
+    strip: {
+        none: true,
+    },
+    target: {
+        android_arm: {
+            srcs: ["libdapparamstorage.so"],
+            shared_libs: [
+                "libcutils",
+                "libutils",
+                "liblog",
+                "libc++",
+                "libc",
+                "libm",
+                "libdl",
+            ],
+        },
+    },
+    compile_multilib: "32",
+    soc_specific: true,
+    prefer: true,
+}
+
+cc_prebuilt_library_shared {
+    name: "dolby_dms_client_32",
+    owner: "xiaomi",
+    stem: "vendor.dolby.hardware.dms@2.0",
+    strip: {
+        none: true,
+    },
+    target: {
+        android_arm: {
+            srcs: ["vendor.dolby.hardware.dms@2.0.so"],
+            shared_libs: [
+                "libhidlbase",
+                "liblog",
+                "libutils",
+                "libcutils",
+                "libc++",
+                "libc",
+                "libm",
+                "libdl",
+            ],
+        },
+    },
+    compile_multilib: "32",
+    soc_specific: true,
+    prefer: true,
+}
+
+cc_prebuilt_library_shared {
+    name: "dolby_libhwdap_32",
+    owner: "xiaomi",
+    stem: "libhwdap",
+    strip: {
+        none: true,
+    },
+    target: {
+        android_arm: {
+            srcs: ["libhwdap.so"],
+            shared_libs: [
+                "liblog",
+                "libutils",
+                "libcutils",
+                "libaudioutils",
+                "dolby_libdapparamstorage_32",
+                "libhidlbase",
+                "dolby_dms_client_32",
+                "libc++",
+                "libc",
+                "libm",
+                "libdl",
+            ],
+        },
+    },
+    compile_multilib: "32",
+    relative_install_path: "soundfx",
+    soc_specific: true,
+    prefer: true,
+}
