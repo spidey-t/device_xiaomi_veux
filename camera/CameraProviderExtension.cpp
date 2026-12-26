@@ -17,7 +17,39 @@ constexpr char kPath[] = "/sys/devices/platform/soc/5c1b000.qcom,cci0/"
                          "5c1b000.qcom,cci0:qcom,camera-flash@0/torch_strength";
 constexpr int32_t kDefault = 44;
 constexpr int32_t kMax = 127;
+constexpr int kWriteRetries = 3;
+constexpr unsigned int kRetryDelayUs = 5000;
 std::atomic<int32_t> lastLevel{kDefault};
+
+bool writeTorchStrengthLevel(int32_t level) {
+    char buf[16];
+    const int len = snprintf(buf, sizeof(buf), "%d", level);
+    for (int attempt = 1; attempt <= kWriteRetries; ++attempt) {
+        int fd = TEMP_FAILURE_RETRY(open(kPath, O_WRONLY | O_CLOEXEC));
+        if (fd < 0) {
+            const int err = errno;
+            if (attempt == kWriteRetries) {
+                errno = err;
+                __android_log_print(ANDROID_LOG_ERROR, LOG_TAG,
+                                    "Cannot open torch control: %m");
+                return false;
+            }
+        } else {
+            const ssize_t written = TEMP_FAILURE_RETRY(write(fd, buf, len));
+            const int err = (written < 0) ? errno : EIO;
+            close(fd);
+            if (written == len) return true;
+            if (attempt == kWriteRetries) {
+                errno = err;
+                __android_log_print(ANDROID_LOG_ERROR, LOG_TAG,
+                                    "Cannot set torch level %d: %m", level);
+                return false;
+            }
+        }
+        usleep(kRetryDelayUs);
+    }
+    return false;
+}
 }  // namespace
 
 bool supportsTorchStrengthControlExt() {
@@ -37,21 +69,9 @@ int32_t getTorchStrengthLevelExt() {
 }
 
 void setTorchStrengthLevelExt(int32_t strength, bool enabled) {
-    // The HAL controls power. Zero just clears the current session's override.
+    // The HAL controls power. Zero clears the override and torch current.
     const int32_t level = enabled ? std::clamp(strength, 1, kMax) : 0;
-    if (!enabled) lastLevel.store(kDefault);
-
-    int fd = TEMP_FAILURE_RETRY(open(kPath, O_WRONLY | O_CLOEXEC));
-    if (fd < 0) {
-        __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, "Cannot open torch control: %m");
-        return;
+    if (writeTorchStrengthLevel(level)) {
+        lastLevel.store(enabled ? level : kDefault);
     }
-    char buf[16];
-    const int len = snprintf(buf, sizeof(buf), "%d", level);
-    if (TEMP_FAILURE_RETRY(write(fd, buf, len)) != len) {
-        __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, "Cannot set torch level %d: %m", level);
-    } else if (enabled) {
-        lastLevel.store(level);
-    }
-    close(fd);
 }
