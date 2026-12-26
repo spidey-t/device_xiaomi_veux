@@ -82,6 +82,7 @@ PRODUCT_PACKAGES += \
     android.hardware.camera.provider@2.4-service_64
 
 $(call soong_config_set_bool,camera,override_format_from_reserved,true)
+$(call soong_config_set,libcameraservice,ext_lib,//device/xiaomi/veux:libcameraservice_extension.veux)
 
 # CameraX extensions
 PRODUCT_COPY_FILES += \
