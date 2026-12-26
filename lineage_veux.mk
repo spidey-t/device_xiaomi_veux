@@ -45,3 +45,6 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
     DeviceProduct=veux_eea
 
 WITH_GMS := true
+
+# Use the local Resurrected Remix signing key set for APK, APEX-container, and OTA signing.
+$(call inherit-product, vendor/rr-priv/keys/keys.mk)
