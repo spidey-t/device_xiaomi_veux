@@ -19,6 +19,8 @@ persist.vendor.audio.voicecall.speaker.stereo=true
 ro.config.vc_call_vol_steps=11
 ro.vendor.audio.sdk.fluencetype=fluence
 ro.vendor.audio.sdk.ssr=false
+# Prebuilt QCOM primary HAL expects the legacy 0x80000000 incall music flag.
+ro.vendor.audio.legacy_incall_music_flag=1
 vendor.audio.adm.buffering.ms=12
 vendor.audio.chk.cal.spk=2
 vendor.audio.chk.cal.us=2
