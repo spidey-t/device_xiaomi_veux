@@ -173,6 +173,7 @@ persist.vendor.fingerprint.sensor_location=1080|922|0|local:4630947081618265473
 ro.frp.pst=/dev/block/bootdevice/by-name/frp
 
 # Graphics
+debug.sf.enable_adpf_cpu_hint=true
 debug.sf.enable_advanced_sf_phase_offset=1
 debug.sf.enable_gl_backpressure=0
 debug.sf.high_fps_early_gl_phase_offset_ns=-4000000
@@ -246,5 +247,6 @@ vendor.usb.use_gadget_hal=1
 wifi.aware.interface=wifi-aware0
 
 # Performance
+debug.hwui.use_hint_manager=true
 persist.sys.perf.scroll_opt=true
 persist.sys.perf.scroll_opt.heavy_app=1
