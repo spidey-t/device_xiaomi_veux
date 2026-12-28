@@ -1,3 +1,6 @@
 type proc_touchpanel, fs_type, proc_type;
+typeattribute hal_power_default mlstrustedsubject;
 allow hal_power_default proc_touchpanel:dir search;
 allow hal_power_default proc_touchpanel:file rw_file_perms;
+allow hal_power_default self:global_capability_class_set sys_nice;
+allow hal_power_default { appdomain surfaceflinger }:process setsched;
